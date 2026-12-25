@@ -4,6 +4,10 @@ Open-source app by SanglimSoft for iOS and Android. 한국어 이름: 장보기 
 
 A small offline shopping list. No accounts, no ads, no analytics. English and Korean.
 
+| Lists | Shopping | Adding |
+|---|---|---|
+| <img src="docs/home.png" width="240" alt="Shopping lists with the items left"> | <img src="docs/list.png" width="240" alt="Items grouped by category, some checked"> | <img src="docs/add.png" width="240" alt="Suggestions while typing an item"> |
+
 ## Features
 
 - Several lists (one per store), reordered by dragging

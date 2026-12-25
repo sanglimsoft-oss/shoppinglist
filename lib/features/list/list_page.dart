@@ -16,6 +16,9 @@ import 'item_dialog.dart';
 /// A category header ([item] is null) or an item row.
 typedef _Row = ({String category, Item? item});
 
+/// Units written as English words, which read better after a space.
+final _spelled = RegExp(r'^(packs?|cans?|bottles?|box(es)?|bags?|pcs)$');
+
 class ListPage extends ConsumerStatefulWidget {
   const ListPage({super.key, required this.listId});
 
@@ -272,7 +275,8 @@ class _ListPageState extends ConsumerState<ListPage> {
       if (amount != null)
         item.unit.isEmpty
             ? '×${formatAmount(amount)}'
-            : '${formatAmount(amount)}${item.unit}',
+            : '${formatAmount(amount)}${_spelled.hasMatch(item.unit) ? ' ' : ''}'
+                  '${item.unit}',
       if (item.memo.isNotEmpty) item.memo,
     ].join(' · ');
     return Dismissible(
