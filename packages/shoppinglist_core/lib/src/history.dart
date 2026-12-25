@@ -114,6 +114,23 @@ class ItemHistory {
     });
   }
 
+  /// Replaces the remembered category of a known [name] without counting a
+  /// use; an empty [category] clears it.
+  ItemHistory setCategory(String name, String category) {
+    final key = normalizeName(name);
+    final old = _entries[key];
+    if (old == null) return this;
+    return ItemHistory._({
+      ..._entries,
+      key: HistoryEntry(
+        name: old.name,
+        count: old.count,
+        lastUsed: old.lastUsed,
+        category: tidy(category),
+      ),
+    });
+  }
+
   /// Drops [name] from the history.
   ItemHistory forget(String name) =>
       ItemHistory._(Map.of(_entries)..remove(normalizeName(name)));
