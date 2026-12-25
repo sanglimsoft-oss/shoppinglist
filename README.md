@@ -2,7 +2,17 @@
 
 Open-source app by SanglimSoft for iOS and Android. 한국어 이름: 장보기 목록
 
-**Status:** in development. The app screens are not finished yet.
+A small offline shopping list. No accounts, no ads, no analytics. English and Korean.
+
+## Features
+
+- Several lists (one per store), reordered by dragging
+- Autocomplete from what you bought before, most used first (type Korean initial consonants too)
+- Quantity, unit, note and category per item; optional grouping by category
+- Tap to check, clear checked items at once, undo
+- Share or copy a list as text; add items from pasted text
+- Large text mode, input at the bottom for one-handed use, light and dark
+- Everything is stored on the device
 
 - `lib/` — the Flutter app
 - `packages/shoppinglist_core/` — the logic, in pure Dart
