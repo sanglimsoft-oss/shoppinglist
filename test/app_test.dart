@@ -145,6 +145,53 @@ void main() {
     }
   }
 
+  testWidgets('a note does not add to the quantity', (tester) async {
+    final store = await _pump(
+      tester,
+      data: AppData(book: ShoppingBook().addList('Market')),
+    );
+    await tester.tap(find.text('Market'));
+    await tester.pumpAndSettle();
+    await _type(tester, 'Milk x2');
+    await _type(tester, 'Milk // low fat');
+    final item = store.saved!.book.lists.single.items.single;
+    expect(item.amount, 2);
+    expect(item.memo, 'low fat');
+  });
+
+  testWidgets('a thousands comma in the quantity', (tester) async {
+    final store = await _pump(
+      tester,
+      data: AppData(book: ShoppingBook().addList('Market')),
+    );
+    await tester.tap(find.text('Market'));
+    await tester.pumpAndSettle();
+    await _type(tester, 'Flour');
+    await tester.tap(find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Quantity'), '1,000');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(store.saved!.book.lists.single.items.single.amount, 1000);
+  });
+
+  testWidgets('landscape with the keyboard open does not overflow', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      data: _data(largeText: true),
+      size: const Size(640, 360),
+    );
+    await tester.tap(find.textContaining('A very long'));
+    await tester.pumpAndSettle();
+    // The keyboard comes up on the list page.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.showKeyboard(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   test('the file keeps the data and a broken file is kept aside', () async {
     final directory = await Directory.systemTemp.createTemp('shopping');
     addTearDown(() => directory.delete(recursive: true));

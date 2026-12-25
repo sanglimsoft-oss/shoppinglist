@@ -34,7 +34,11 @@ class _ListPageState extends ConsumerState<ListPage> {
     _messenger.currentState
       ?..clearSnackBars()
       ..showSnackBar(
-        SnackBar(content: Text(message), persist: false, action: action),
+        SnackBar(
+          content: Text(message, maxLines: 3, overflow: TextOverflow.ellipsis),
+          persist: false,
+          action: action,
+        ),
       );
   }
 
@@ -156,51 +160,56 @@ class _ListPageState extends ConsumerState<ListPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ScaffoldMessenger(
-              key: _messenger,
-              child: Scaffold(
-                body: rows.isEmpty
-                    ? Center(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
-                          child: Text(
-                            context.t(
-                              'Type below to add an item.',
-                              '아래 입력칸에서 품목을 추가하세요.',
+      body: LayoutBuilder(
+        builder: (_, constraints) => Column(
+          children: [
+            Expanded(
+              child: ScaffoldMessenger(
+                key: _messenger,
+                child: Scaffold(
+                  body: rows.isEmpty
+                      ? Center(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(16),
+                            child: Text(
+                              context.t(
+                                'Type below to add an item.',
+                                '아래 입력칸에서 품목을 추가하세요.',
+                              ),
+                              textAlign: TextAlign.center,
                             ),
-                            textAlign: TextAlign.center,
                           ),
+                        )
+                      : ReorderableListView.builder(
+                          buildDefaultDragHandles: false,
+                          itemCount: rows.length,
+                          onReorderItem: (from, to) =>
+                              _reorder(rows, grouped, from, to),
+                          itemBuilder: (context, index) =>
+                              _buildRow(context, rows[index], index, grouped),
                         ),
-                      )
-                    : ReorderableListView.builder(
-                        buildDefaultDragHandles: false,
-                        itemCount: rows.length,
-                        onReorderItem: (from, to) =>
-                            _reorder(rows, grouped, from, to),
-                        itemBuilder: (context, index) =>
-                            _buildRow(context, rows[index], index, grouped),
-                      ),
+                ),
               ),
             ),
-          ),
-          InputBar(
-            listId: listId,
-            onMessage: _say,
-            onClearChecked: () {
-              final removed = ref
-                  .read(dataProvider.notifier)
-                  .clearChecked(listId);
-              final count = removed.entries.length;
-              _offerUndo(
-                removed,
-                context.t('Items cleared: $count', '$count개를 지웠습니다.'),
-              );
-            },
-          ),
-        ],
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+              child: InputBar(
+                listId: listId,
+                onMessage: _say,
+                onClearChecked: () {
+                  final removed = ref
+                      .read(dataProvider.notifier)
+                      .clearChecked(listId);
+                  final count = removed.entries.length;
+                  _offerUndo(
+                    removed,
+                    context.t('Items cleared: $count', '$count개를 지웠습니다.'),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

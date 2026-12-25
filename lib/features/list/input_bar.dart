@@ -89,68 +89,73 @@ class _InputBarState extends ConsumerState<InputBar> {
               .toList();
     return Material(
       elevation: 3,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (showClear)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton.icon(
-                    onPressed: widget.onClearChecked,
-                    icon: const Icon(Icons.remove_done),
-                    label: Text(
-                      context.t(
-                        'Clear checked ($checked)',
-                        '체크한 항목 지우기 ($checked)',
+      // Scrolls when the keyboard leaves too little height (landscape, large
+      // text); reversed so that the input field stays in view.
+      child: SingleChildScrollView(
+        reverse: true,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (showClear)
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton.icon(
+                      onPressed: widget.onClearChecked,
+                      icon: const Icon(Icons.remove_done),
+                      label: Text(
+                        context.t(
+                          'Clear checked ($checked)',
+                          '체크한 항목 지우기 ($checked)',
+                        ),
                       ),
                     ),
                   ),
-                ),
-              if (suggestions.isNotEmpty)
-                // Keeps the field focused while a chip is tapped.
-                TextFieldTapRegion(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final name in suggestions)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(end: 8),
-                            child: GestureDetector(
-                              onLongPress: () => _forget(name),
-                              child: ActionChip(
-                                label: Text(name),
-                                onPressed: () => _add(_quote(name)),
+                if (suggestions.isNotEmpty)
+                  // Keeps the field focused while a chip is tapped.
+                  TextFieldTapRegion(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final name in suggestions)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 8),
+                              child: GestureDetector(
+                                onLongPress: () => _forget(name),
+                                child: ActionChip(
+                                  label: Text(name),
+                                  onPressed: () => _add(_quote(name)),
+                                ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
+                    ),
+                  ),
+                TextField(
+                  controller: _text,
+                  focusNode: _focus,
+                  textInputAction: TextInputAction.done,
+                  onChanged: (_) => setState(() {}),
+                  // An empty handler keeps the keyboard open for the next item.
+                  onEditingComplete: () {},
+                  onSubmitted: _add,
+                  decoration: InputDecoration(
+                    hintText: context.t('Add item, e.g. Milk x2', '예: 우유 2개'),
+                    suffixIcon: IconButton(
+                      tooltip: context.t('Add', '추가'),
+                      icon: const Icon(Icons.add_circle),
+                      onPressed: () => _add(_text.text),
                     ),
                   ),
                 ),
-              TextField(
-                controller: _text,
-                focusNode: _focus,
-                textInputAction: TextInputAction.done,
-                onChanged: (_) => setState(() {}),
-                // An empty handler keeps the keyboard open for the next item.
-                onEditingComplete: () {},
-                onSubmitted: _add,
-                decoration: InputDecoration(
-                  hintText: context.t('Add item, e.g. Milk x2', '예: 우유 2개'),
-                  suffixIcon: IconButton(
-                    tooltip: context.t('Add', '추가'),
-                    icon: const Icon(Icons.add_circle),
-                    onPressed: () => _add(_text.text),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

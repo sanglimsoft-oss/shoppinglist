@@ -58,7 +58,11 @@ class _ItemDialogState extends State<_ItemDialog> {
 
   void _save() {
     final name = tidy(_name.text);
-    final text = _amount.text.trim().replaceAll(',', '.');
+    final typed = _amount.text.trim();
+    // "1,000" is a thousand, as in pasted text; "1,5" is one and a half.
+    final text = RegExp(r'^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$').hasMatch(typed)
+        ? typed.replaceAll(',', '')
+        : typed.replaceAll(',', '.');
     final amount = double.tryParse(text);
     final badAmount =
         text.isNotEmpty &&

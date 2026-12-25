@@ -100,9 +100,15 @@ class DataNotifier extends Notifier<AppData> {
       final done = same.where((i) => i.isChecked).firstOrNull;
       final item = p.toItem('new').copyWith(category: category);
       if (open != null) {
-        if (p.amount == null && p.memo.isEmpty) continue;
-        final merged = mergeItems(open, item);
-        list = merged != null ? list.update(merged) : _append(list, item);
+        if (p.amount == null) {
+          // A note alone must not count as one more.
+          if (p.memo.isEmpty || open.memo.contains(item.memo)) continue;
+          final memo = [open.memo, item.memo].where((m) => m.isNotEmpty);
+          list = list.update(open.copyWith(memo: memo.join(', ')));
+        } else {
+          final merged = mergeItems(open, item);
+          list = merged != null ? list.update(merged) : _append(list, item);
+        }
       } else if (done != null) {
         list = list.update(
           done.copyWith(
