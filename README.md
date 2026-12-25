@@ -13,7 +13,7 @@ A small offline shopping list. No accounts, no ads, no analytics. English and Ko
 - Several lists (one per store), reordered by dragging
 - Autocomplete from what you bought before, most used first (type Korean initial consonants too)
 - Quantity, unit, note and category per item; optional grouping by category
-- Tap to check, clear checked items at once, undo
+- Tap to check, clear checked items at once or uncheck all to reuse the list, undo
 - Share or copy a list as text; add items from pasted text
 - Large text mode, input at the bottom for one-handed use, light and dark
 - Everything is stored on the device

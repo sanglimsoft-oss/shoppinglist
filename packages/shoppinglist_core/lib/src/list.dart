@@ -120,6 +120,17 @@ class ShoppingList {
     return update(item.copyWith(isChecked: !item.isChecked));
   }
 
+  /// Removes every check mark, so the list can be shopped again.
+  ShoppingList uncheckAll() => copyWith(items: [
+        for (final i in items) i.isChecked ? i.copyWith(isChecked: false) : i,
+      ]);
+
+  /// Checks the items with [ids] again; ids no longer present are ignored.
+  ShoppingList checkAll(Set<String> ids) => copyWith(items: [
+        for (final i in items)
+          ids.contains(i.id) ? i.copyWith(isChecked: true) : i,
+      ]);
+
   /// Moves the item at [from] so that it ends up at index [to].
   ShoppingList move(int from, int to) {
     RangeError.checkValidIndex(from, items, 'from');

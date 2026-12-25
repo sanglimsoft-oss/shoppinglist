@@ -88,6 +88,24 @@ class _ListPageState extends ConsumerState<ListPage> {
         _say(context.t('Items added: $count', '$count개를 추가했습니다.'));
       case _Action.group:
         notifier.setGroupByCategory(!ref.read(dataProvider).groupByCategory);
+      case _Action.uncheck:
+        final ids = {
+          for (final i in list.items)
+            if (i.isChecked) i.id,
+        };
+        final message = context.t(
+          'Items unchecked: ${ids.length}',
+          '${ids.length}개의 체크를 풀었습니다.',
+        );
+        final undo = context.t('Undo', '되돌리기');
+        notifier.edit(listId, (l) => l.uncheckAll());
+        _say(
+          message,
+          action: SnackBarAction(
+            label: undo,
+            onPressed: () => notifier.edit(listId, (l) => l.checkAll(ids)),
+          ),
+        );
       case _Action.merge:
         notifier.edit(listId, (l) => l.mergeDuplicates());
       case _Action.rename:
@@ -150,6 +168,11 @@ class _ListPageState extends ConsumerState<ListPage> {
                 value: _Action.group,
                 checked: grouped,
                 child: Text(context.t('Group by category', '분류별 묶기')),
+              ),
+              PopupMenuItem(
+                value: _Action.uncheck,
+                enabled: list.items.any((i) => i.isChecked),
+                child: Text(context.t('Uncheck all', '모두 체크 해제')),
               ),
               PopupMenuItem(
                 value: _Action.merge,
@@ -342,4 +365,4 @@ class _ListPageState extends ConsumerState<ListPage> {
   }
 }
 
-enum _Action { share, copy, import, group, merge, rename }
+enum _Action { share, copy, import, group, uncheck, merge, rename }
