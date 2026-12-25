@@ -195,7 +195,8 @@ class ItemHistory {
         Suggestion(
           name: f.entry.name,
           category: f.entry.category,
-          isInList: held.contains(normalizeName(f.entry.name)),
+          isInList:
+              held.isNotEmpty && held.contains(normalizeName(f.entry.name)),
         ),
     ];
   }
