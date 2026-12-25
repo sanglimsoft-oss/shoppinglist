@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 import 'package:shoppinglist_core/shoppinglist_core.dart';
 
 import '../../core/app_info.dart';
@@ -109,53 +110,70 @@ class _HomePageState extends ConsumerState<HomePage> {
                 final list = lists[index];
                 final left = list.items.where((i) => !i.isChecked).length;
                 final total = list.items.length;
-                return ListTile(
+                return Padding(
                   key: ValueKey(list.id),
-                  title: Text(list.name),
-                  subtitle: Text(
-                    context.t('$left of $total left', '남은 항목 $left / $total'),
+                  padding: const EdgeInsets.fromLTRB(
+                    SlGap.m,
+                    SlGap.s,
+                    SlGap.m,
+                    0,
                   ),
-                  onTap: () => _open(list.id),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      PopupMenuButton<void>(
-                        tooltip: context.t('List options', '목록 메뉴'),
-                        itemBuilder: (_) => [
-                          PopupMenuItem(
-                            onTap: () => _rename(list),
-                            child: Text(context.t('Rename', '이름 바꾸기')),
+                  child: Card(
+                    child: ListTile(
+                      contentPadding: const EdgeInsetsDirectional.only(
+                        start: SlGap.m,
+                        top: SlGap.s,
+                        bottom: SlGap.s,
+                      ),
+                      title: Text(list.name),
+                      subtitle: Text(
+                        context.t(
+                          '$left of $total left',
+                          '남은 항목 $left / $total',
+                        ),
+                      ),
+                      onTap: () => _open(list.id),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          PopupMenuButton<void>(
+                            tooltip: context.t('List options', '목록 메뉴'),
+                            itemBuilder: (_) => [
+                              PopupMenuItem(
+                                onTap: () => _rename(list),
+                                child: Text(context.t('Rename', '이름 바꾸기')),
+                              ),
+                              PopupMenuItem(
+                                onTap: () => _delete(list),
+                                child: Text(context.t('Delete', '삭제')),
+                              ),
+                            ],
                           ),
-                          PopupMenuItem(
-                            onTap: () => _delete(list),
-                            child: Text(context.t('Delete', '삭제')),
+                          ReorderableDragStartListener(
+                            index: index,
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Icon(
+                                Icons.drag_handle,
+                                semanticLabel: context.t('Reorder', '순서 바꾸기'),
+                              ),
+                            ),
                           ),
                         ],
                       ),
-                      ReorderableDragStartListener(
-                        index: index,
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Icon(
-                            Icons.drag_handle,
-                            semanticLabel: context.t('Reorder', '순서 바꾸기'),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 );
               },
             ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton.icon(
-            onPressed: _add,
-            icon: const Icon(Icons.add),
-            label: Text(context.t('New list', '새 목록')),
-          ),
+      bottomNavigationBar: ActionDock(
+        action: ActionDot(
+          icon: Icons.add,
+          tooltip: context.t('New list', '새 목록'),
+          onPressed: _add,
         ),
+        title: context.t('New list', '새 목록'),
+        onTap: _add,
       ),
     );
   }

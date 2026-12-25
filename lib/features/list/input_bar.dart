@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 import 'package:shoppinglist_core/shoppinglist_core.dart';
 
 import '../../core/strings.dart';
@@ -87,8 +88,10 @@ class _InputBarState extends ConsumerState<InputBar> {
               .where((name) => !open.contains(normalizeName(name)))
               .take(8)
               .toList();
+    final left = list.items.length - checked;
     return Material(
-      elevation: 3,
+      color: Theme.of(context).colorScheme.surfaceContainer,
+      borderRadius: slCorners,
       // Scrolls when the keyboard leaves too little height (landscape, large
       // text); reversed so that the input field stays in view.
       child: SingleChildScrollView(
@@ -96,24 +99,32 @@ class _InputBarState extends ConsumerState<InputBar> {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            padding: const EdgeInsets.fromLTRB(12, SlGap.s, 12, SlGap.s),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (showClear)
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: TextButton.icon(
-                      onPressed: widget.onClearChecked,
-                      icon: const Icon(Icons.remove_done),
-                      label: Text(
-                        context.t(
-                          'Clear checked ($checked)',
-                          '체크한 항목 지우기 ($checked)',
-                        ),
+                if (list.items.isNotEmpty)
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        context.t('$left left', '$left개 남음'),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
-                    ),
+                      if (showClear)
+                        TextButton.icon(
+                          onPressed: widget.onClearChecked,
+                          icon: const Icon(Icons.remove_done),
+                          label: Text(
+                            context.t(
+                              'Clear checked ($checked)',
+                              '체크한 항목 지우기 ($checked)',
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 if (suggestions.isNotEmpty)
                   // Keeps the field focused while a chip is tapped.
@@ -137,22 +148,36 @@ class _InputBarState extends ConsumerState<InputBar> {
                       ),
                     ),
                   ),
-                TextField(
-                  controller: _text,
-                  focusNode: _focus,
-                  textInputAction: TextInputAction.done,
-                  onChanged: (_) => setState(() {}),
-                  // An empty handler keeps the keyboard open for the next item.
-                  onEditingComplete: () {},
-                  onSubmitted: _add,
-                  decoration: InputDecoration(
-                    hintText: context.t('Add item, e.g. Milk x2', '예: 우유 2개'),
-                    suffixIcon: IconButton(
-                      tooltip: context.t('Add', '추가'),
-                      icon: const Icon(Icons.add_circle),
-                      onPressed: () => _add(_text.text),
+                const SizedBox(height: SlGap.xs),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _text,
+                        focusNode: _focus,
+                        textInputAction: TextInputAction.done,
+                        onChanged: (_) => setState(() {}),
+                        // An empty handler keeps the keyboard open for the
+                        // next item.
+                        onEditingComplete: () {},
+                        onSubmitted: _add,
+                        decoration: InputDecoration(
+                          hintText: context.t(
+                            'Add item, e.g. Milk x2',
+                            '예: 우유 2개',
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: SlGap.s),
+                    TextFieldTapRegion(
+                      child: ActionDot(
+                        icon: Icons.add,
+                        tooltip: context.t('Add', '추가'),
+                        onPressed: () => _add(_text.text),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

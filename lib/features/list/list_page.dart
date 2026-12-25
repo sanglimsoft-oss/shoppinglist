@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 import 'package:shoppinglist_core/shoppinglist_core.dart';
 
 import '../../core/strings.dart';
@@ -259,7 +260,7 @@ class _ListPageState extends ConsumerState<ListPage> {
                 ? context.t('No category', '분류 없음')
                 : row.category,
             style: theme.textTheme.titleSmall?.copyWith(
-              color: theme.colorScheme.primary,
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),
@@ -284,46 +285,52 @@ class _ListPageState extends ConsumerState<ListPage> {
           context.t('Deleted "${item.name}"', '"${item.name}" 삭제'),
         );
       },
-      child: Material(
-        type: MaterialType.transparency,
-        child: ListTile(
-          contentPadding: const EdgeInsetsDirectional.only(start: 4),
-          horizontalTitleGap: 4,
-          leading: Checkbox(
-            value: item.isChecked,
-            semanticLabel: item.name,
-            onChanged: (_) => notifier.edit(listId, (l) => l.toggle(item.id)),
-          ),
-          title: Text(
-            item.name,
-            style: item.isChecked
-                ? TextStyle(
-                    decoration: TextDecoration.lineThrough,
-                    color: theme.colorScheme.outline,
-                  )
-                : null,
-          ),
-          subtitle: detail.isEmpty ? null : Text(detail),
-          onTap: () => notifier.edit(listId, (l) => l.toggle(item.id)),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                tooltip: context.t('Edit', '수정'),
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () => editItem(context, ref, listId, item),
-              ),
-              ReorderableDragStartListener(
-                index: index,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Icon(
-                    Icons.drag_handle,
-                    semanticLabel: context.t('Reorder', '순서 바꾸기'),
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(SlGap.m, 0, SlGap.m, SlGap.xs),
+        child: Material(
+          color: theme.colorScheme.surfaceContainer,
+          borderRadius: slCorners,
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            contentPadding: const EdgeInsetsDirectional.only(start: SlGap.xs),
+            horizontalTitleGap: SlGap.xs,
+            leading: Checkbox(
+              shape: const CircleBorder(),
+              value: item.isChecked,
+              semanticLabel: item.name,
+              onChanged: (_) => notifier.edit(listId, (l) => l.toggle(item.id)),
+            ),
+            title: Text(
+              item.name,
+              style: item.isChecked
+                  ? TextStyle(
+                      decoration: TextDecoration.lineThrough,
+                      color: theme.colorScheme.outline,
+                    )
+                  : null,
+            ),
+            subtitle: detail.isEmpty ? null : Text(detail),
+            onTap: () => notifier.edit(listId, (l) => l.toggle(item.id)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: context.t('Edit', '수정'),
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => editItem(context, ref, listId, item),
+                ),
+                ReorderableDragStartListener(
+                  index: index,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Icon(
+                      Icons.drag_handle,
+                      semanticLabel: context.t('Reorder', '순서 바꾸기'),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
