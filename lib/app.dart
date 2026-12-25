@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sanglimsoft_design/sanglimsoft_design.dart';
 
 import 'data/providers.dart';
 import 'features/home/home_page.dart';
@@ -16,13 +17,6 @@ class App extends ConsumerWidget {
 
   final Locale? locale;
 
-  static ThemeData _theme(Brightness brightness) => ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: const Color(0xFF3F6B55),
-      brightness: brightness,
-    ),
-  );
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final large = ref.watch(dataProvider.select((d) => d.largeText));
@@ -31,8 +25,8 @@ class App extends ConsumerWidget {
       locale: locale,
       supportedLocales: const [Locale('en'), Locale('ko')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
+      theme: sanglimTheme(Brightness.light),
+      darkTheme: sanglimTheme(Brightness.dark),
       builder: (context, child) {
         final media = MediaQuery.of(context);
         final scale = media.textScaler.scale(16) / 16;
