@@ -30,13 +30,16 @@ class App extends ConsumerWidget {
       builder: (context, child) {
         final media = MediaQuery.of(context);
         final scale = media.textScaler.scale(16) / 16;
-        return MediaQuery(
-          data: large
-              ? media.copyWith(
-                  textScaler: TextScaler.linear(scale * largeTextFactor),
-                )
-              : media,
-          child: child!,
+        return GestureDetector(
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: MediaQuery(
+            data: large
+                ? media.copyWith(
+                    textScaler: TextScaler.linear(scale * largeTextFactor),
+                  )
+                : media,
+            child: child!,
+          ),
         );
       },
       home: HomePage(damaged: damaged),
